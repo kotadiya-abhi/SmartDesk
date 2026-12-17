@@ -12,6 +12,7 @@ using MLService = SmartDesk.Infrastructure.Services.MLService;
 using CommentService = SmartDesk.Infrastructure.Services.CommentService;
 using AttachmentService = SmartDesk.Infrastructure.Services.AttachmentService;
 using NotificationService = SmartDesk.Infrastructure.Services.NotificationService;
+using ReportService = SmartDesk.Infrastructure.Services.ReportService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,7 @@ builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IMLService, MLService>();
 
 // CORS — allow React frontend to connect including SignalR WebSocket
