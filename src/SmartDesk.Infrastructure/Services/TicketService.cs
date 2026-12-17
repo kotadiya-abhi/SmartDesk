@@ -11,10 +11,12 @@ namespace SmartDesk.Infrastructure.Services;
 public class TicketService : ITicketService
 {
     private readonly AppDbContext _db;
+    private readonly IMLService _mlService;
 
-    public TicketService(AppDbContext db)
+    public TicketService(AppDbContext db, IMLService mlService)
     {
         _db = db;
+        _mlService = mlService;
     }
 
     public async Task<PagedResult<TicketResponse>> GetAllAsync(
@@ -106,15 +108,22 @@ public class TicketService : ITicketService
                             t.Status == TicketStatus.InProgress))
             .FirstOrDefaultAsync();
 
+        // ML prediction — AI reads the text and predicts category and priority
+        var inputText = $"{request.Title} {request.Description}";
+        var predictedCategory = _mlService.PredictCategory(inputText);
+        var predictedPriority = _mlService.PredictPriority(inputText);
+
+        Enum.TryParse<TicketCategory>(predictedCategory, out var category);
+        Enum.TryParse<TicketPriority>(predictedPriority, out var priority);
+
         var ticket = new Ticket
         {
             Title = request.Title,
             Description = request.Description,
             CreatedById = createdById,
             AssignedToId = agent?.Id,
-            // ML prediction placeholder - will be replaced in Step 5
-            Category = TicketCategory.Bug,
-            Priority = TicketPriority.Medium
+            Category = category,
+            Priority = priority
         };
 
         _db.Tickets.Add(ticket);

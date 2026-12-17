@@ -1,0 +1,82 @@
+Text,Category,Priority
+"Cannot login to my account after password change",Access,High
+"Login page is not loading at all",Access,High
+"My account has been locked out",Access,High
+"Two factor authentication is not working",Access,High
+"Cannot access the admin panel",Access,High
+"Permission denied when opening dashboard",Access,Medium
+"User account not found in the system",Access,Medium
+"Single sign on is failing with error",Access,Medium
+"Cannot reset my forgotten password",Access,Medium
+"Account verification email never arrived",Access,Medium
+"My role was changed and now I cannot see reports",Access,Medium
+"New employee cannot log in after account creation",Access,Low
+"Session expires too quickly during work",Access,Low
+"Need access to the finance module",Access,Low
+"Request to add user to admin group",Access,Low
+"Application crashes when clicking submit button",Bug,High
+"System throws error 500 on every page",Bug,High
+"Data is not saving after form submission",Bug,High
+"App freezes when uploading a large file",Bug,High
+"Critical error on payment processing page",Bug,High
+"Dashboard is completely blank after update",Bug,High
+"Reports are showing incorrect numbers",Bug,Medium
+"Search results are not accurate",Bug,Medium
+"Email notifications are not being sent",Bug,Medium
+"Profile picture upload fails every time",Bug,Medium
+"Date picker shows wrong dates in calendar",Bug,Medium
+"Filter on ticket list is not working properly",Bug,Medium
+"Export to PDF is generating empty file",Bug,Medium
+"Charts on dashboard are not rendering",Bug,Low
+"Minor spelling mistake on the about page",Bug,Low
+"Button color is wrong on mobile view",Bug,Low
+"Tooltip shows incorrect text on hover",Bug,Low
+"Charged twice for the same invoice",Billing,High
+"Payment was deducted but subscription not activated",Billing,High
+"Incorrect amount charged on my credit card",Billing,High
+"Refund not received after 10 days of cancellation",Billing,High
+"Subscription renewed without my consent",Billing,High
+"Invoice shows wrong currency amount",Billing,High
+"Double payment taken for single order",Billing,High
+"Need urgent refund for wrong charge",Billing,High
+"My card was charged but account not upgraded",Billing,Medium
+"Invoice not received for last month payment",Billing,Medium
+"Tax amount on invoice is incorrect",Billing,Medium
+"Discount code was not applied to my bill",Billing,Medium
+"Need copy of all invoices for this year",Billing,Medium
+"Billing address on invoice is outdated",Billing,Low
+"Want to change payment method to bank transfer",Billing,Low
+"Need invoice in PDF format for accounting",Billing,Low
+"Question about annual vs monthly pricing",Billing,Low
+"Can you add dark mode to the application",Feature,Low
+"Would love to have a mobile app version",Feature,Low
+"Please add bulk export functionality",Feature,Low
+"Request to add keyboard shortcuts to the app",Feature,Low
+"Can we have a calendar view for tickets",Feature,Low
+"Add option to merge duplicate tickets",Feature,Low
+"Would be nice to have ticket templates",Feature,Low
+"Request for custom dashboard widgets",Feature,Low
+"Please add API access for our developers",Feature,Medium
+"Need multi language support for our team",Feature,Medium
+"Request to add time tracking on tickets",Feature,Medium
+"Can we integrate with Slack for notifications",Feature,Medium
+"Add ability to assign tickets to teams",Feature,Medium
+"Need custom fields on ticket creation form",Feature,Medium
+"Request to add SLA tracking and alerts",Feature,Medium
+"Add option to set ticket due dates",Feature,Medium
+"Need priority feature for enterprise clients",Feature,High
+"This feature is blocking our entire workflow",Feature,High
+"Urgent request for bulk user import feature",Feature,High
+"Need SSO integration before company launch",Feature,High
+"Cannot open any attachments in the ticket",Bug,High
+"File download link is broken and returns 404",Bug,High
+"Images not displaying in the ticket description",Bug,Medium
+"Attachment size limit is too small for our files",Bug,Medium
+"Cannot delete uploaded attachment from ticket",Bug,Low
+"Wrong file type is being allowed for upload",Bug,Low
+"System is very slow during peak hours",Bug,High
+"Page takes more than 30 seconds to load",Bug,High
+"Memory usage is very high causing app to crash",Bug,High
+"Database timeout errors appearing frequently",Bug,High
+"Want to receive weekly summary report by email",Feature,Low
+"Need option to subscribe to ticket updates",Feature,Low
