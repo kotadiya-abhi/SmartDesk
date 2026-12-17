@@ -35,24 +35,33 @@ export default function TicketsPage() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
   const [unassignedOnly, setUnassignedOnly] = useState(false);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
 
   const isAdmin = user?.role === 'Admin';
   const isAgent = user?.role === 'Agent';
 
+  // Debounce search input by 400ms
+  useEffect(() => {
+    const t = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 400);
+    return () => clearTimeout(t);
+  }, [search]);
+
   const fetchTickets = () => {
     setLoading(true);
     const params: any = { page, pageSize: 10 };
     if (statusFilter) params.status = statusFilter;
     if (unassignedOnly) params.unassigned = true;
+    if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
     api.get('/tickets', { params })
       .then(r => setResult(r.data))
       .catch(() => toast.error('Failed to load tickets'))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchTickets(); }, [page, statusFilter, unassignedOnly]);
+  useEffect(() => { fetchTickets(); }, [page, statusFilter, unassignedOnly, debouncedSearch]);
 
   const handleQuickStatus = async (ticketId: string, newStatus: string) => {
     const statusMap: Record<string, number> = { Open: 0, InProgress: 1, Resolved: 2, Closed: 3 };
@@ -84,7 +93,7 @@ export default function TicketsPage() {
   return (
     <div className="p-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Support Tickets</h1>
           <p className="text-sm text-gray-500 mt-0.5">
@@ -136,6 +145,30 @@ export default function TicketsPage() {
             </Link>
           )}
         </div>
+      </div>
+
+      {/* Search bar */}
+      <div className="relative mb-4">
+        <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        </svg>
+        <input
+          type="text"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search tickets by title or description…"
+          className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition placeholder-gray-400 shadow-sm"
+        />
+        {search && (
+          <button
+            onClick={() => setSearch('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {/* Table */}

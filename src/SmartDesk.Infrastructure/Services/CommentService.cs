@@ -12,11 +12,13 @@ public class CommentService : ICommentService
 {
     private readonly AppDbContext _db;
     private readonly INotificationService _notifications;
+    private readonly IEmailService _email;
 
-    public CommentService(AppDbContext db, INotificationService notifications)
+    public CommentService(AppDbContext db, INotificationService notifications, IEmailService email)
     {
         _db = db;
         _notifications = notifications;
+        _email = email;
     }
 
     public async Task<CommentResponse> AddAsync(
@@ -55,6 +57,14 @@ public class CommentService : ICommentService
                 "New Comment on Your Ticket",
                 $"{user?.FullName} commented on your ticket \"{ticket.Title}\".",
                 NotificationType.CommentAdded);
+
+            var creator = await _db.Users.FindAsync(ticket.CreatedById);
+            if (creator is not null)
+                await _email.SendAsync(
+                    creator.Email, creator.FullName,
+                    $"[SmartDesk] New reply on your ticket: {ticket.Title}",
+                    EmailTemplates.NewComment(creator.FullName, user?.FullName ?? "Someone",
+                        ticket.Title, comment.Message, ticket.Id));
         }
 
         // Notify assigned agent (if someone else commented)
@@ -65,6 +75,14 @@ public class CommentService : ICommentService
                 "New Comment on Assigned Ticket",
                 $"{user?.FullName} commented on ticket \"{ticket.Title}\".",
                 NotificationType.CommentAdded);
+
+            var agent = await _db.Users.FindAsync(ticket.AssignedToId.Value);
+            if (agent is not null)
+                await _email.SendAsync(
+                    agent.Email, agent.FullName,
+                    $"[SmartDesk] New comment on assigned ticket: {ticket.Title}",
+                    EmailTemplates.NewComment(agent.FullName, user?.FullName ?? "Someone",
+                        ticket.Title, comment.Message, ticket.Id));
         }
 
         return new CommentResponse

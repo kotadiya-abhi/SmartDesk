@@ -13,6 +13,7 @@ using CommentService = SmartDesk.Infrastructure.Services.CommentService;
 using AttachmentService = SmartDesk.Infrastructure.Services.AttachmentService;
 using NotificationService = SmartDesk.Infrastructure.Services.NotificationService;
 using ReportService = SmartDesk.Infrastructure.Services.ReportService;
+using EmailService = SmartDesk.Infrastructure.Services.EmailService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IMLService, MLService>();
 builder.Services.AddSingleton<ISettingsService, SettingsService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // CORS — allow React frontend (Vite dev :5173, Docker :3000)
 var allowedOrigins = builder.Configuration["AllowedOrigins"]?.Split(',')

@@ -14,13 +14,16 @@ public class TicketService : ITicketService
     private readonly IMLService _mlService;
     private readonly INotificationService _notifications;
     private readonly ISettingsService _settings;
+    private readonly IEmailService _email;
 
-    public TicketService(AppDbContext db, IMLService mlService, INotificationService notifications, ISettingsService settings)
+    public TicketService(AppDbContext db, IMLService mlService,
+        INotificationService notifications, ISettingsService settings, IEmailService email)
     {
         _db = db;
         _mlService = mlService;
         _notifications = notifications;
         _settings = settings;
+        _email = email;
     }
 
     public async Task<PagedResult<TicketResponse>> GetAllAsync(
@@ -49,6 +52,14 @@ public class TicketService : ITicketService
 
         if (request.Priority.HasValue)
             query = query.Where(t => t.Priority == request.Priority);
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var term = request.Search.Trim().ToLower();
+            query = query.Where(t =>
+                t.Title.ToLower().Contains(term) ||
+                t.Description.ToLower().Contains(term));
+        }
 
         var totalCount = await query.CountAsync();
 
@@ -143,6 +154,11 @@ public class TicketService : ITicketService
                 "New Ticket Assigned",
                 $"Ticket \"{ticket.Title}\" has been auto-assigned to you.",
                 NotificationType.TicketAssigned);
+
+            await _email.SendAsync(
+                agent.Email, agent.FullName,
+                $"[SmartDesk] New ticket assigned: {ticket.Title}",
+                EmailTemplates.TicketAssigned(agent.FullName, ticket.Title, ticket.Id));
         }
 
         return await GetByIdAsync(ticket.Id, createdById, Roles.Admin);
@@ -182,6 +198,11 @@ public class TicketService : ITicketService
                 "Ticket Status Updated",
                 $"Your ticket \"{fullTicket.Title}\" status changed to {request.Status}.",
                 NotificationType.StatusChanged);
+
+            await _email.SendAsync(
+                fullTicket.CreatedBy!.Email, fullTicket.CreatedBy.FullName,
+                $"[SmartDesk] Ticket status updated: {fullTicket.Title}",
+                EmailTemplates.StatusChanged(fullTicket.CreatedBy.FullName, fullTicket.Title, request.Status.ToString(), fullTicket.Id));
         }
 
         return await GetByIdAsync(id, userId, Roles.Admin);
@@ -208,6 +229,11 @@ public class TicketService : ITicketService
             "Ticket Assigned to You",
             $"Ticket \"{ticket.Title}\" has been assigned to you by an admin.",
             NotificationType.TicketAssigned);
+
+        await _email.SendAsync(
+            agent.Email, agent.FullName,
+            $"[SmartDesk] Ticket assigned to you: {ticket.Title}",
+            EmailTemplates.TicketAssigned(agent.FullName, ticket.Title, ticket.Id));
 
         return await GetByIdAsync(ticketId, agentId, Roles.Admin);
     }

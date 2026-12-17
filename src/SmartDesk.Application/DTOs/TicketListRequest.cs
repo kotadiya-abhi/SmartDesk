@@ -8,6 +8,7 @@ public class TicketListRequest
     public TicketCategory? Category { get; set; }
     public TicketPriority? Priority { get; set; }
     public bool? Unassigned { get; set; }
+    public string? Search { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 10;
 }
