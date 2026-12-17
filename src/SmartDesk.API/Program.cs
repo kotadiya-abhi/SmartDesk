@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using SmartDesk.Application.Interfaces;
 using SmartDesk.Infrastructure.Data;
 using SmartDesk.Infrastructure.Services;
+using TicketService = SmartDesk.Infrastructure.Services.TicketService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register services
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITicketService, TicketService>();
 
 // JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]!;
