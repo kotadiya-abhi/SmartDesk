@@ -411,8 +411,12 @@ export default function TicketDetailPage() {
 
           {/* Agent/Admin actions */}
           {(user?.role === 'Agent' || user?.role === 'Admin') && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Update Status</h3>
+            <div className={`bg-white rounded-2xl border shadow-sm p-5 ${
+              user?.role === 'Admin' ? 'border-purple-100' : 'border-blue-100'
+            }`}>
+              <h3 className={`text-xs font-semibold uppercase tracking-wider mb-4 ${
+                user?.role === 'Admin' ? 'text-purple-500' : 'text-blue-500'
+              }`}>Update Status</h3>
               <select
                 value={newStatus}
                 onChange={e => setNewStatus(e.target.value)}
@@ -426,7 +430,11 @@ export default function TicketDetailPage() {
               </select>
               <button
                 onClick={updateStatus}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-xl transition-all shadow-sm"
+                className={`w-full text-white text-sm font-medium py-2 rounded-xl transition-all shadow-sm ${
+                  user?.role === 'Admin'
+                    ? 'bg-purple-600 hover:bg-purple-700'
+                    : 'bg-blue-600 hover:bg-blue-700'
+                }`}
               >
                 Save Status
               </button>

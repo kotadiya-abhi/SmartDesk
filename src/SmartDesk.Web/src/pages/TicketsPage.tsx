@@ -95,9 +95,24 @@ export default function TicketsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Support Tickets</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {result?.totalCount ?? 0} ticket{result?.totalCount !== 1 ? 's' : ''} total
+          <div className="flex items-center gap-2 mb-0.5">
+            <h1 className="text-xl font-bold text-gray-900">
+              {isAdmin ? 'All Tickets' : isAgent ? 'My Queue' : 'My Tickets'}
+            </h1>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+              isAdmin ? 'bg-purple-100 text-purple-700' :
+              isAgent ? 'bg-blue-100 text-blue-700' :
+              'bg-emerald-100 text-emerald-700'
+            }`}>
+              {isAdmin ? 'Admin' : isAgent ? 'Agent' : 'User'}
+            </span>
+          </div>
+          <p className="text-sm text-gray-500">
+            {isAdmin
+              ? `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} across all users`
+              : isAgent
+              ? `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} — assigned to you & unassigned`
+              : `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} submitted by you`}
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">

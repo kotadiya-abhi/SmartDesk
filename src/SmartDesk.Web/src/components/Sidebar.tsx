@@ -98,14 +98,23 @@ export default function Sidebar() {
       {/* Logo */}
       <div className="px-5 py-5 border-b border-gray-800">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+            user?.role === 'Admin' ? 'bg-purple-600' :
+            user?.role === 'Agent' ? 'bg-blue-600' : 'bg-indigo-600'
+          }`}>
             <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
             </svg>
           </div>
           <div>
             <p className="text-white font-semibold text-sm leading-none">SmartDesk</p>
-            <p className="text-gray-500 text-xs mt-0.5">AI Support Portal</p>
+            <p className={`text-xs mt-0.5 font-medium ${
+              user?.role === 'Admin' ? 'text-purple-400' :
+              user?.role === 'Agent' ? 'text-blue-400' : 'text-gray-500'
+            }`}>
+              {user?.role === 'Admin' ? 'Admin Portal' :
+               user?.role === 'Agent' ? 'Agent Portal' : 'Support Portal'}
+            </p>
           </div>
         </div>
       </div>
