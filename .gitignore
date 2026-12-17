@@ -1,0 +1,27 @@
+﻿# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.swp
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+
+# NuGet
+*.nupkg
+packages/
+project.lock.json
+
+# User settings
+appsettings.Development.json
+*.pfx
+
+# ML model files
+*.zip
+
+# Logs
+logs/
+*.log
