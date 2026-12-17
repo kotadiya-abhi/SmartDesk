@@ -111,7 +111,7 @@ export default function TicketsPage() {
             {isAdmin
               ? `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} across all users`
               : isAgent
-              ? `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} — assigned to you & unassigned`
+              ? `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} assigned to you`
               : `${result?.totalCount ?? 0} ticket${result?.totalCount !== 1 ? 's' : ''} submitted by you`}
           </p>
         </div>

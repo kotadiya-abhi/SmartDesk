@@ -65,7 +65,7 @@ public class TicketServiceTests
     }
 
     [Fact]
-    public async Task GetAllAsync_AgentRole_SeesAssignedAndUnassignedTickets()
+    public async Task GetAllAsync_AgentRole_OnlySeesOwnAssignedTickets()
     {
         var svc = CreateService(out var db);
         var user = MakeUser(); var agent = MakeUser(Roles.Agent);
@@ -73,15 +73,15 @@ public class TicketServiceTests
         db.Users.AddRange(user, agent, otherAgent);
 
         db.Tickets.AddRange(
-            MakeTicket(user.Id, agent.Id),       // assigned to our agent
-            MakeTicket(user.Id),                  // unassigned
+            MakeTicket(user.Id, agent.Id),       // assigned to our agent — should appear
+            MakeTicket(user.Id),                  // unassigned — should NOT appear
             MakeTicket(user.Id, otherAgent.Id)    // assigned to other agent — should NOT appear
         );
         await db.SaveChangesAsync();
 
         var result = await svc.GetAllAsync(new TicketListRequest(), agent.Id, Roles.Agent);
 
-        result.Items.Should().HaveCount(2);
+        result.Items.Should().HaveCount(1);
     }
 
     [Fact]
@@ -322,6 +322,23 @@ public class TicketServiceTests
     }
 
     // ── GetByIdAsync ─────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetByIdAsync_AgentRole_AccessDeniedForUnassignedTicket()
+    {
+        _settingsMock.Setup(s => s.AutoAssignEnabled).Returns(false);
+        var svc = CreateService(out var db);
+        var user = MakeUser(); var agent = MakeUser(Roles.Agent);
+        var ticket = MakeTicket(user.Id); // unassigned — agent should NOT see it
+        db.Users.AddRange(user, agent);
+        db.Tickets.Add(ticket);
+        await db.SaveChangesAsync();
+
+        var act = async () => await svc.GetByIdAsync(ticket.Id, agent.Id, Roles.Agent);
+
+        await act.Should().ThrowAsync<Exception>()
+            .WithMessage("*Access denied*");
+    }
 
     [Fact]
     public async Task GetByIdAsync_UserRole_AccessDeniedForOthersTicket()

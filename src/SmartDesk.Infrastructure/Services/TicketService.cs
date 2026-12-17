@@ -37,9 +37,9 @@ public class TicketService : ITicketService
         if (role == Roles.User)
             query = query.Where(t => t.CreatedById == userId);
 
-        // Agents see their assigned tickets AND all unassigned tickets (so they can pick them up)
+        // Agents only see tickets explicitly assigned to them
         if (role == Roles.Agent)
-            query = query.Where(t => t.AssignedToId == userId || t.AssignedToId == null);
+            query = query.Where(t => t.AssignedToId == userId);
 
         if (request.Unassigned == true)
             query = query.Where(t => t.AssignedToId == null);
@@ -91,8 +91,8 @@ public class TicketService : ITicketService
         if (role == Roles.User && ticket.CreatedById != userId)
             throw new Exception("Access denied.");
 
-        // Agents can open their assigned tickets OR any unassigned ticket
-        if (role == Roles.Agent && ticket.AssignedToId != userId && ticket.AssignedToId != null)
+        // Agents can only open tickets assigned to them
+        if (role == Roles.Agent && ticket.AssignedToId != userId)
             throw new Exception("Access denied.");
 
         var response = MapToResponse(ticket);
@@ -170,8 +170,8 @@ public class TicketService : ITicketService
         var ticket = await _db.Tickets.FindAsync(id)
             ?? throw new Exception("Ticket not found.");
 
-        // Agents can open their assigned tickets OR any unassigned ticket
-        if (role == Roles.Agent && ticket.AssignedToId != userId && ticket.AssignedToId != null)
+        // Agents can only open tickets assigned to them
+        if (role == Roles.Agent && ticket.AssignedToId != userId)
             throw new Exception("Access denied.");
 
         if (role == Roles.User)
