@@ -157,7 +157,6 @@ export default function TicketDetailPage() {
         Back to tickets
       </button>
     </div>
-    </div>
   );
 
   const sc = statusConfig[ticket.status];

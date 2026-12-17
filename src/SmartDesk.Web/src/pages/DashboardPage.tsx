@@ -246,7 +246,7 @@ export default function DashboardPage() {
           Tickets Last 30 Days
         </h2>
         <div className="flex items-end gap-0.5 h-28 px-1">
-          {data.ticketsLast30Days.map((d, i) => (
+          {data.ticketsLast30Days.map((d) => (
             <div key={d.date} title={`${d.date}: ${d.count} tickets`}
               className="flex-1 flex flex-col items-center justify-end group cursor-pointer">
               <div
