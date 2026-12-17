@@ -2,6 +2,8 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using SmartDesk.API.Hubs;
+using SmartDesk.API.Services;
 using SmartDesk.Application.Interfaces;
 using SmartDesk.Infrastructure.Data;
 using SmartDesk.Infrastructure.Services;
@@ -9,6 +11,7 @@ using TicketService = SmartDesk.Infrastructure.Services.TicketService;
 using MLService = SmartDesk.Infrastructure.Services.MLService;
 using CommentService = SmartDesk.Infrastructure.Services.CommentService;
 using AttachmentService = SmartDesk.Infrastructure.Services.AttachmentService;
+using NotificationService = SmartDesk.Infrastructure.Services.NotificationService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,14 +24,29 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// SignalR
+builder.Services.AddSignalR();
+builder.Services.AddScoped<INotificationHub, SignalRNotificationHub>();
+
 // Register services
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddSingleton<IMLService, MLService>();
 
-// JWT Authentication
+// CORS — allow React frontend to connect including SignalR WebSocket
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+        policy.WithOrigins("http://localhost:5173")  // Vite default
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials());  // Required for SignalR
+});
+
+// JWT Authentication — also allow token via query string for SignalR WebSocket
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -44,6 +62,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtKey))
         };
+
+        // SignalR sends JWT as query param ?access_token=... because
+        // browser WebSockets cannot set Authorization headers
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    path.StartsWithSegments("/hubs/notifications"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -57,8 +92,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("FrontendPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Map the SignalR hub endpoint
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

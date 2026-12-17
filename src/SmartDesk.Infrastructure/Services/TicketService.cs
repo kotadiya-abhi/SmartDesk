@@ -12,11 +12,13 @@ public class TicketService : ITicketService
 {
     private readonly AppDbContext _db;
     private readonly IMLService _mlService;
+    private readonly INotificationService _notifications;
 
-    public TicketService(AppDbContext db, IMLService mlService)
+    public TicketService(AppDbContext db, IMLService mlService, INotificationService notifications)
     {
         _db = db;
         _mlService = mlService;
+        _notifications = notifications;
     }
 
     public async Task<PagedResult<TicketResponse>> GetAllAsync(
@@ -27,15 +29,12 @@ public class TicketService : ITicketService
             .Include(t => t.AssignedTo)
             .AsQueryable();
 
-        // Users only see their own tickets
         if (role == Roles.User)
             query = query.Where(t => t.CreatedById == userId);
 
-        // Agents only see tickets assigned to them
         if (role == Roles.Agent)
             query = query.Where(t => t.AssignedToId == userId);
 
-        // Apply filters
         if (request.Status.HasValue)
             query = query.Where(t => t.Status == request.Status);
 
@@ -72,17 +71,14 @@ public class TicketService : ITicketService
             .FirstOrDefaultAsync(t => t.Id == id)
             ?? throw new Exception("Ticket not found.");
 
-        // Users can only see their own tickets
         if (role == Roles.User && ticket.CreatedById != userId)
             throw new Exception("Access denied.");
 
-        // Agents can only see their assigned tickets
         if (role == Roles.Agent && ticket.AssignedToId != userId)
             throw new Exception("Access denied.");
 
         var response = MapToResponse(ticket);
 
-        // Filter internal comments for regular users
         response.Comments = ticket.Comments
             .Where(c => role != Roles.User || !c.IsInternal)
             .OrderBy(c => c.CreatedAt)
@@ -108,7 +104,7 @@ public class TicketService : ITicketService
                             t.Status == TicketStatus.InProgress))
             .FirstOrDefaultAsync();
 
-        // ML prediction — AI reads the text and predicts category and priority
+        // ML prediction
         var inputText = $"{request.Title} {request.Description}";
         var predictedCategory = _mlService.PredictCategory(inputText);
         var predictedPriority = _mlService.PredictPriority(inputText);
@@ -129,7 +125,16 @@ public class TicketService : ITicketService
         _db.Tickets.Add(ticket);
         await _db.SaveChangesAsync();
 
-        // Reload with navigation properties
+        // Notify the assigned agent in real time
+        if (agent is not null)
+        {
+            await _notifications.SendAsync(
+                agent.Id,
+                "New Ticket Assigned",
+                $"Ticket #{ticket.Id.ToString()[..8]} \"{ticket.Title}\" has been assigned to you.",
+                NotificationType.TicketAssigned);
+        }
+
         return await GetByIdAsync(ticket.Id, createdById, Roles.Admin);
     }
 
@@ -139,7 +144,6 @@ public class TicketService : ITicketService
         var ticket = await _db.Tickets.FindAsync(id)
             ?? throw new Exception("Ticket not found.");
 
-        // Only agent assigned or admin can update status
         if (role == Roles.Agent && ticket.AssignedToId != userId)
             throw new Exception("Access denied.");
 
@@ -154,7 +158,22 @@ public class TicketService : ITicketService
 
         await _db.SaveChangesAsync();
 
-        return await GetByIdAsync(ticket.Id, userId, Roles.Admin);
+        // Reload full ticket for notification context
+        var fullTicket = await _db.Tickets
+            .Include(t => t.CreatedBy)
+            .FirstOrDefaultAsync(t => t.Id == id);
+
+        // Notify the ticket creator of the status change
+        if (fullTicket is not null)
+        {
+            await _notifications.SendAsync(
+                fullTicket.CreatedById,
+                "Ticket Status Updated",
+                $"Your ticket \"{fullTicket.Title}\" status changed to {request.Status}.",
+                NotificationType.StatusChanged);
+        }
+
+        return await GetByIdAsync(id, userId, Roles.Admin);
     }
 
     private static TicketResponse MapToResponse(Ticket ticket) => new()
