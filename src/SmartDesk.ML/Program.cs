@@ -13,11 +13,22 @@ var mlContext = new MLContext(seed: 42);
 
 // ── Load training data ────────────────────────────────────────
 Console.WriteLine("Loading training data...");
-var data = mlContext.Data.LoadFromTextFile<TicketData>(
+var allData = mlContext.Data.LoadFromTextFile<TicketData>(
     dataPath, hasHeader: true, separatorChar: ',');
 
+// ── 80/20 Train-Test Split ────────────────────────────────────
+// 80% used to train, 20% held back to honestly evaluate the model
+var split = mlContext.Data.TrainTestSplit(allData, testFraction: 0.2, seed: 42);
+var trainData = split.TrainSet;
+var testData  = split.TestSet;
+
+int totalRows  = mlContext.Data.CreateEnumerable<TicketData>(allData,  reuseRowObject: false).Count();
+int trainRows  = mlContext.Data.CreateEnumerable<TicketData>(trainData, reuseRowObject: false).Count();
+int testRows   = mlContext.Data.CreateEnumerable<TicketData>(testData,  reuseRowObject: false).Count();
+Console.WriteLine($"Dataset: {totalRows} total → {trainRows} train / {testRows} test (80/20 split)");
+
 // ── Train Category Model ──────────────────────────────────────
-Console.WriteLine("Training Category model...");
+Console.WriteLine("\nTraining Category model...");
 var categoryPipeline = mlContext.Transforms.Conversion
     .MapValueToKey("Label", nameof(TicketData.Category))
     .Append(mlContext.Transforms.Text.FeaturizeText(
@@ -27,12 +38,16 @@ var categoryPipeline = mlContext.Transforms.Conversion
     .Append(mlContext.Transforms.Conversion
         .MapKeyToValue("PredictedLabel"));
 
-var categoryModel = categoryPipeline.Fit(data);
-mlContext.Model.Save(categoryModel, data.Schema, categoryModelPath);
+// Train on 80%, then save the FULL-data model for production use
+var categoryModel = categoryPipeline.Fit(trainData);
+var categoryTestMetrics = mlContext.MulticlassClassification
+    .Evaluate(categoryModel.Transform(testData), "Label");
+Console.WriteLine($"Category Test Accuracy : {categoryTestMetrics.MicroAccuracy:P1}  (on {testRows} unseen examples)");
+Console.WriteLine($"Category Log-Loss      : {categoryTestMetrics.LogLoss:F3}  (lower = better; 0 = perfect)");
 
-var categoryMetrics = mlContext.MulticlassClassification
-    .Evaluate(categoryModel.Transform(data), "Label");
-Console.WriteLine($"Category Accuracy: {categoryMetrics.MicroAccuracy:P1}");
+// Retrain on ALL data for production so the saved model benefits from every example
+var categoryModelFull = categoryPipeline.Fit(allData);
+mlContext.Model.Save(categoryModelFull, allData.Schema, categoryModelPath);
 Console.WriteLine($"Category model saved to: {categoryModelPath}");
 
 // ── Train Priority Model ──────────────────────────────────────
@@ -46,12 +61,15 @@ var priorityPipeline = mlContext.Transforms.Conversion
     .Append(mlContext.Transforms.Conversion
         .MapKeyToValue("PredictedLabel"));
 
-var priorityModel = priorityPipeline.Fit(data);
-mlContext.Model.Save(priorityModel, data.Schema, priorityModelPath);
+var priorityModel = priorityPipeline.Fit(trainData);
+var priorityTestMetrics = mlContext.MulticlassClassification
+    .Evaluate(priorityModel.Transform(testData), "Label");
+Console.WriteLine($"Priority Test Accuracy : {priorityTestMetrics.MicroAccuracy:P1}  (on {testRows} unseen examples)");
+Console.WriteLine($"Priority Log-Loss      : {priorityTestMetrics.LogLoss:F3}  (lower = better; 0 = perfect)");
 
-var priorityMetrics = mlContext.MulticlassClassification
-    .Evaluate(priorityModel.Transform(data), "Label");
-Console.WriteLine($"Priority Accuracy:  {priorityMetrics.MicroAccuracy:P1}");
+// Retrain on ALL data for production
+var priorityModelFull = priorityPipeline.Fit(allData);
+mlContext.Model.Save(priorityModelFull, allData.Schema, priorityModelPath);
 Console.WriteLine($"Priority model saved to: {priorityModelPath}");
 
 // ── Test predictions ──────────────────────────────────────────

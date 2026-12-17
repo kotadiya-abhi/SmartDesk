@@ -70,6 +70,10 @@ public class MLService : IMLService
 class TicketInput
 {
     public string Text { get; set; } = string.Empty;
+    // The trained model's pipeline includes MapValueToKey on these columns;
+    // they must exist in the schema even at prediction time (empty string is fine).
+    public string Category { get; set; } = string.Empty;
+    public string Priority { get; set; } = string.Empty;
 }
 
 class LabelPrediction

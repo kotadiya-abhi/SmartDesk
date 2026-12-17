@@ -21,4 +21,12 @@
     <ProjectReference Include="..\SmartDesk.Infrastructure\SmartDesk.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- Copy ML model files to API output directory on every build -->
+  <ItemGroup>
+    <Content Include="..\SmartDesk.Infrastructure\MLModels\*.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>MLModels\%(Filename)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+
 </Project>

@@ -13,12 +13,14 @@ public class TicketService : ITicketService
     private readonly AppDbContext _db;
     private readonly IMLService _mlService;
     private readonly INotificationService _notifications;
+    private readonly ISettingsService _settings;
 
-    public TicketService(AppDbContext db, IMLService mlService, INotificationService notifications)
+    public TicketService(AppDbContext db, IMLService mlService, INotificationService notifications, ISettingsService settings)
     {
         _db = db;
         _mlService = mlService;
         _notifications = notifications;
+        _settings = settings;
     }
 
     public async Task<PagedResult<TicketResponse>> GetAllAsync(
@@ -32,8 +34,12 @@ public class TicketService : ITicketService
         if (role == Roles.User)
             query = query.Where(t => t.CreatedById == userId);
 
+        // Agents see their assigned tickets AND all unassigned tickets (so they can pick them up)
         if (role == Roles.Agent)
-            query = query.Where(t => t.AssignedToId == userId);
+            query = query.Where(t => t.AssignedToId == userId || t.AssignedToId == null);
+
+        if (request.Unassigned == true)
+            query = query.Where(t => t.AssignedToId == null);
 
         if (request.Status.HasValue)
             query = query.Where(t => t.Status == request.Status);
@@ -74,7 +80,8 @@ public class TicketService : ITicketService
         if (role == Roles.User && ticket.CreatedById != userId)
             throw new Exception("Access denied.");
 
-        if (role == Roles.Agent && ticket.AssignedToId != userId)
+        // Agents can open their assigned tickets OR any unassigned ticket
+        if (role == Roles.Agent && ticket.AssignedToId != userId && ticket.AssignedToId != null)
             throw new Exception("Access denied.");
 
         var response = MapToResponse(ticket);
@@ -96,14 +103,6 @@ public class TicketService : ITicketService
 
     public async Task<TicketResponse> CreateAsync(CreateTicketRequest request, Guid createdById)
     {
-        // Auto-assign: find agent with fewest open tickets
-        var agent = await _db.Users
-            .Where(u => u.Role == Roles.Agent && u.IsActive)
-            .OrderBy(u => u.AssignedTickets
-                .Count(t => t.Status == TicketStatus.Open ||
-                            t.Status == TicketStatus.InProgress))
-            .FirstOrDefaultAsync();
-
         // ML prediction
         var inputText = $"{request.Title} {request.Description}";
         var predictedCategory = _mlService.PredictCategory(inputText);
@@ -111,6 +110,18 @@ public class TicketService : ITicketService
 
         Enum.TryParse<TicketCategory>(predictedCategory, out var category);
         Enum.TryParse<TicketPriority>(predictedPriority, out var priority);
+
+        // Auto-assign only when the admin has enabled it
+        User? agent = null;
+        if (_settings.AutoAssignEnabled)
+        {
+            agent = await _db.Users
+                .Where(u => u.Role == Roles.Agent && u.IsActive)
+                .OrderBy(u => u.AssignedTickets
+                    .Count(t => t.Status == TicketStatus.Open ||
+                                t.Status == TicketStatus.InProgress))
+                .FirstOrDefaultAsync();
+        }
 
         var ticket = new Ticket
         {
@@ -125,13 +136,12 @@ public class TicketService : ITicketService
         _db.Tickets.Add(ticket);
         await _db.SaveChangesAsync();
 
-        // Notify the assigned agent in real time
         if (agent is not null)
         {
             await _notifications.SendAsync(
                 agent.Id,
                 "New Ticket Assigned",
-                $"Ticket #{ticket.Id.ToString()[..8]} \"{ticket.Title}\" has been assigned to you.",
+                $"Ticket \"{ticket.Title}\" has been auto-assigned to you.",
                 NotificationType.TicketAssigned);
         }
 
@@ -144,7 +154,8 @@ public class TicketService : ITicketService
         var ticket = await _db.Tickets.FindAsync(id)
             ?? throw new Exception("Ticket not found.");
 
-        if (role == Roles.Agent && ticket.AssignedToId != userId)
+        // Agents can open their assigned tickets OR any unassigned ticket
+        if (role == Roles.Agent && ticket.AssignedToId != userId && ticket.AssignedToId != null)
             throw new Exception("Access denied.");
 
         if (role == Roles.User)

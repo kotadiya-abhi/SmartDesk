@@ -11,17 +11,19 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
-    const stored = localStorage.getItem('smartdesk_user');
+    // Clear any old localStorage session from previous versions
+    localStorage.removeItem('smartdesk_user');
+    const stored = sessionStorage.getItem('smartdesk_user');
     return stored ? JSON.parse(stored) : null;
   });
 
   const login = (user: User) => {
-    localStorage.setItem('smartdesk_user', JSON.stringify(user));
+    sessionStorage.setItem('smartdesk_user', JSON.stringify(user));
     setUser(user);
   };
 
   const logout = () => {
-    localStorage.removeItem('smartdesk_user');
+    sessionStorage.removeItem('smartdesk_user');
     setUser(null);
   };
 

@@ -1,82 +1,187 @@
 Text,Category,Priority
-"Cannot login to my account after password change",Access,High
-"Login page is not loading at all",Access,High
-"My account has been locked out",Access,High
-"Two factor authentication is not working",Access,High
-"Cannot access the admin panel",Access,High
-"Permission denied when opening dashboard",Access,Medium
-"User account not found in the system",Access,Medium
-"Single sign on is failing with error",Access,Medium
-"Cannot reset my forgotten password",Access,Medium
-"Account verification email never arrived",Access,Medium
-"My role was changed and now I cannot see reports",Access,Medium
-"New employee cannot log in after account creation",Access,Low
-"Session expires too quickly during work",Access,Low
-"Need access to the finance module",Access,Low
-"Request to add user to admin group",Access,Low
-"Application crashes when clicking submit button",Bug,High
-"System throws error 500 on every page",Bug,High
-"Data is not saving after form submission",Bug,High
-"App freezes when uploading a large file",Bug,High
-"Critical error on payment processing page",Bug,High
-"Dashboard is completely blank after update",Bug,High
-"Reports are showing incorrect numbers",Bug,Medium
-"Search results are not accurate",Bug,Medium
-"Email notifications are not being sent",Bug,Medium
-"Profile picture upload fails every time",Bug,Medium
-"Date picker shows wrong dates in calendar",Bug,Medium
-"Filter on ticket list is not working properly",Bug,Medium
-"Export to PDF is generating empty file",Bug,Medium
-"Charts on dashboard are not rendering",Bug,Low
-"Minor spelling mistake on the about page",Bug,Low
-"Button color is wrong on mobile view",Bug,Low
-"Tooltip shows incorrect text on hover",Bug,Low
-"Charged twice for the same invoice",Billing,High
-"Payment was deducted but subscription not activated",Billing,High
-"Incorrect amount charged on my credit card",Billing,High
-"Refund not received after 10 days of cancellation",Billing,High
-"Subscription renewed without my consent",Billing,High
-"Invoice shows wrong currency amount",Billing,High
-"Double payment taken for single order",Billing,High
-"Need urgent refund for wrong charge",Billing,High
-"My card was charged but account not upgraded",Billing,Medium
-"Invoice not received for last month payment",Billing,Medium
-"Tax amount on invoice is incorrect",Billing,Medium
-"Discount code was not applied to my bill",Billing,Medium
-"Need copy of all invoices for this year",Billing,Medium
-"Billing address on invoice is outdated",Billing,Low
-"Want to change payment method to bank transfer",Billing,Low
-"Need invoice in PDF format for accounting",Billing,Low
-"Question about annual vs monthly pricing",Billing,Low
-"Can you add dark mode to the application",Feature,Low
-"Would love to have a mobile app version",Feature,Low
-"Please add bulk export functionality",Feature,Low
-"Request to add keyboard shortcuts to the app",Feature,Low
-"Can we have a calendar view for tickets",Feature,Low
-"Add option to merge duplicate tickets",Feature,Low
-"Would be nice to have ticket templates",Feature,Low
-"Request for custom dashboard widgets",Feature,Low
-"Please add API access for our developers",Feature,Medium
-"Need multi language support for our team",Feature,Medium
-"Request to add time tracking on tickets",Feature,Medium
-"Can we integrate with Slack for notifications",Feature,Medium
-"Add ability to assign tickets to teams",Feature,Medium
-"Need custom fields on ticket creation form",Feature,Medium
-"Request to add SLA tracking and alerts",Feature,Medium
-"Add option to set ticket due dates",Feature,Medium
-"Need priority feature for enterprise clients",Feature,High
-"This feature is blocking our entire workflow",Feature,High
-"Urgent request for bulk user import feature",Feature,High
-"Need SSO integration before company launch",Feature,High
-"Cannot open any attachments in the ticket",Bug,High
-"File download link is broken and returns 404",Bug,High
-"Images not displaying in the ticket description",Bug,Medium
-"Attachment size limit is too small for our files",Bug,Medium
-"Cannot delete uploaded attachment from ticket",Bug,Low
-"Wrong file type is being allowed for upload",Bug,Low
-"System is very slow during peak hours",Bug,High
-"Page takes more than 30 seconds to load",Bug,High
-"Memory usage is very high causing app to crash",Bug,High
-"Database timeout errors appearing frequently",Bug,High
-"Want to receive weekly summary report by email",Feature,Low
-"Need option to subscribe to ticket updates",Feature,Low
+app crashes immediately on startup,Bug,High
+application crashes when clicking submit button,Bug,High
+software crashes without any error message,Bug,High
+error 500 internal server error on every page,Bug,High
+critical bug causing data loss on save,Bug,High
+database connection error appearing constantly,Bug,High
+application freezes and becomes unresponsive,Bug,High
+fatal exception thrown when loading dashboard,Bug,High
+system crashes after login every time,Bug,High
+app throws null reference exception on form submit,Bug,High
+server is completely down and nothing is loading,Bug,High
+all my saved data has been deleted after update,Bug,High
+critical error on production system needs immediate fix,Bug,High
+application not starting at all after latest update,Bug,High
+complete system failure cannot do any work,Bug,High
+memory leak causing server to crash every hour,Bug,High
+infinite loop crashing the entire application,Bug,High
+unhandled exception causing app to exit unexpectedly,Bug,High
+database keeps crashing losing all unsaved changes,Bug,High
+system throws error 503 service unavailable constantly,Bug,High
+blank white screen after login page,Bug,Medium
+search results returning wrong data,Bug,Medium
+pagination not working on tickets list,Bug,Medium
+dropdown menu not showing all options,Bug,Medium
+form validation errors not displaying correctly,Bug,Medium
+table sorting broken after recent update,Bug,Medium
+filter buttons not responding to clicks,Bug,Medium
+date picker showing wrong month,Bug,Medium
+checkbox not saving selected state,Bug,Medium
+notifications badge not updating count,Bug,Medium
+export to PDF not working correctly,Bug,Medium
+email notifications being sent twice,Bug,Medium
+dashboard charts not loading properly,Bug,Medium
+search functionality returning no results,Bug,Medium
+user profile image not uploading,Bug,Medium
+wrong timezone showing in the application,Bug,Medium
+print function not working as expected,Bug,Medium
+copy paste not working in text editor,Bug,Medium
+file upload fails for files over 5MB,Bug,Medium
+browser back button causes data loss,Bug,Medium
+minor typo on the help page,Bug,Low
+tooltip text is slightly misaligned,Bug,Low
+wrong color on inactive button,Bug,Low
+icon missing on the settings tab,Bug,Low
+footer link goes to wrong page,Bug,Low
+small visual glitch on the login page,Bug,Low
+menu item text is slightly cut off,Bug,Low
+logo appears blurry on retina displays,Bug,Low
+animation is a bit slow on sidebar open,Bug,Low
+page title shows wrong text in browser tab,Bug,Low
+spacing between buttons looks uneven,Bug,Low
+dark mode has slightly wrong shade on header,Bug,Low
+scroll bar appears where it should not,Bug,Low
+I was charged twice for my subscription this month,Billing,High
+double payment taken from my credit card,Billing,High
+refund request for unauthorized charge,Billing,High
+my account was debited twice please fix immediately,Billing,High
+incorrect amount billed need urgent refund,Billing,High
+charged full price after cancellation,Billing,High
+payment failed but money deducted from bank account,Billing,High
+cannot access premium features after paying,Billing,High
+my payment is stuck please resolve as fast as possible,Billing,High
+payment is pending and stuck not processing,Billing,High
+payment not going through urgent help needed,Billing,High
+transaction stuck in pending state please fix,Billing,High
+my payment did not complete but I was charged,Billing,High
+payment processing failed need immediate assistance,Billing,High
+payment is not working and money is deducted,Billing,High
+urgent payment issue please solve immediately,Billing,High
+payment error occurred please solve this asap,Billing,High
+unable to complete payment stuck on processing screen,Billing,High
+fraudulent charge appeared on my account,Billing,High
+I never authorized this payment please refund,Billing,High
+billed after I cancelled my subscription,Billing,High
+wrong amount charged to my account fix this now,Billing,High
+my card was charged but subscription not activated,Billing,High
+emergency refund needed money taken incorrectly,Billing,High
+payment gateway error charged me twice,Billing,High
+invoice shows wrong amount for this billing cycle,Billing,Medium
+need copy of my invoice for last month,Billing,Medium
+receipt not sent to my email after purchase,Billing,Medium
+unable to download billing statement,Billing,Medium
+wrong plan showing on my account after upgrade,Billing,Medium
+tax amount on invoice seems incorrect,Billing,Medium
+subscription renewal date is wrong in my account,Billing,Medium
+promo code not applied to my order,Billing,Medium
+discount not reflected on my latest invoice,Billing,Medium
+invoice PDF is not generating correctly,Billing,Medium
+billing address on invoice is outdated,Billing,Medium
+I upgraded my plan but old price is still showing,Billing,Medium
+refund is pending for two weeks now,Billing,Medium
+payment history not showing all transactions,Billing,Medium
+subscription auto-renewed when it should not have,Billing,Medium
+I was not notified before my subscription renewed,Billing,Medium
+wrong currency used in my invoice,Billing,Medium
+annual plan charged monthly rate by mistake,Billing,Medium
+how do I update my payment method,Billing,Low
+where can I find my past invoices,Billing,Low
+can I switch to annual billing plan,Billing,Low
+I would like to request a receipt,Billing,Low
+how do I cancel my subscription,Billing,Low
+can I get a copy of my tax invoice,Billing,Low
+where do I enter my promo code,Billing,Low
+what payment methods do you accept,Billing,Low
+how do I change my billing email address,Billing,Low
+when does my free trial end,Billing,Low
+what is included in the premium plan,Billing,Low
+can I pause my subscription instead of cancelling,Billing,Low
+how do I upgrade from monthly to annual plan,Billing,Low
+please add dark mode to the application,Feature,Low
+would love to have a mobile app for this service,Feature,Low
+requesting option to export data to Excel,Feature,Low
+please add keyboard shortcuts for common actions,Feature,Low
+it would be nice to have a calendar view,Feature,Low
+suggest adding bulk action for tickets,Feature,Low
+requesting email digest of weekly summary,Feature,Low
+would like ability to customize dashboard layout,Feature,Low
+please add multi-language support,Feature,Low
+it would be great to have a search history feature,Feature,Low
+requesting option to pin important tickets to top,Feature,Low
+please add an option to change font size,Feature,Low
+would like to filter tickets by date range,Feature,Low
+suggestion to add ticket templates for common issues,Feature,Low
+requesting ability to attach multiple files at once,Feature,Low
+would be nice to have a quick reply option,Feature,Low
+please add a timer to track time spent on tickets,Feature,Low
+requesting option to collapse sidebar,Feature,Low
+requesting API access for third party integrations,Feature,Medium
+need webhook support for ticket status changes,Feature,Medium
+would like to have role-based custom fields,Feature,Medium
+requesting advanced search with filters,Feature,Medium
+need ability to merge duplicate tickets,Feature,Medium
+requesting SLA tracking and alerts feature,Feature,Medium
+need option to set ticket due dates and reminders,Feature,Medium
+requesting bulk import of tickets via CSV,Feature,Medium
+need integration with Slack for ticket notifications,Feature,Medium
+requesting custom email templates for responses,Feature,Medium
+would like a reporting module for team performance,Feature,Medium
+need ability to create sub-tickets for large issues,Feature,Medium
+requesting auto-close tickets after resolution period,Feature,Medium
+need SAML or SSO integration for enterprise login,Feature,Medium
+requesting audit log for all ticket activity,Feature,Medium
+I cannot login to my account at all,Access,High
+account locked after multiple failed attempts,Access,High
+completely locked out cannot reset password,Access,High
+two factor authentication code not working,Access,High
+password reset link not arriving in email,Access,High
+team member denied access after I invited them,Access,High
+admin privileges removed without my knowledge,Access,High
+emergency access needed for production system,Access,High
+cannot access my account after email change,Access,High
+forgot password and reset email never comes,Access,High
+account has been suspended need urgent access,Access,High
+cannot log in and I have an important deadline,Access,High
+all users in my team suddenly locked out,Access,High
+authentication service is down nobody can login,Access,High
+my account was hacked and I cannot get back in,Access,High
+single sign on completely broken for all users,Access,High
+login page redirects infinitely and I cannot get in,Access,High
+emergency need to restore admin access immediately,Access,High
+forgot password and no account recovery options work,Access,Medium
+new employee cannot log in to portal,Access,Medium
+guest user getting permission denied error,Access,Medium
+cannot access certain pages of the application,Access,Medium
+share link to report giving access denied,Access,Medium
+collaborator cannot view shared documents,Access,Medium
+user role changed incorrectly now they have wrong access,Access,Medium
+I need to give a colleague access to specific projects,Access,Medium
+some users in my team cannot see the dashboard,Access,Medium
+read only user is able to edit which should not happen,Access,Medium
+invited user accepted invite but still has no access,Access,Medium
+IP restriction is blocking a legitimate office location,Access,Medium
+session expires too quickly and keeps logging me out,Access,Medium
+how do I reset my password,Access,Low
+how to invite a new team member,Access,Low
+where do I manage user permissions,Access,Low
+can I change my account email address,Access,Low
+how to enable two factor authentication,Access,Low
+how do I remove a user from my organization,Access,Low
+where do I see the list of active users,Access,Low
+how do I transfer ownership of my account,Access,Low
+how to set up SSO for my team,Access,Low
+can I limit which countries users can log in from,Access,Low
+how do I view login activity for my account,Access,Low
+where can I download my account data,Access,Low
+how to change my account username,Access,Low

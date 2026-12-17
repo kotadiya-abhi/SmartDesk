@@ -37,12 +37,16 @@ builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IMLService, MLService>();
+builder.Services.AddSingleton<ISettingsService, SettingsService>();
 
-// CORS — allow React frontend to connect including SignalR WebSocket
+// CORS — allow React frontend (Vite dev :5173, Docker :3000)
+var allowedOrigins = builder.Configuration["AllowedOrigins"]?.Split(',')
+    ?? ["http://localhost:5173"];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
-        policy.WithOrigins("http://localhost:5173")  // Vite default
+        policy.WithOrigins(["http://localhost:5173", "http://localhost:3000", .. allowedOrigins])
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials());  // Required for SignalR
@@ -86,6 +90,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+// Auto-run migrations on startup (works in both dev and Docker)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
