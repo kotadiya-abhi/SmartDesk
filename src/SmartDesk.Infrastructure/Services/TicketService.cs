@@ -176,6 +176,31 @@ public class TicketService : ITicketService
         return await GetByIdAsync(id, userId, Roles.Admin);
     }
 
+    public async Task<TicketResponse> AssignAsync(Guid ticketId, Guid agentId)
+    {
+        var ticket = await _db.Tickets.FindAsync(ticketId)
+            ?? throw new Exception("Ticket not found.");
+
+        var agent = await _db.Users.FindAsync(agentId)
+            ?? throw new Exception("Agent not found.");
+
+        if (agent.Role != Roles.Agent)
+            throw new Exception("Selected user is not an agent.");
+
+        ticket.AssignedToId = agentId;
+        ticket.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        // Notify the agent they've been assigned
+        await _notifications.SendAsync(
+            agentId,
+            "Ticket Assigned to You",
+            $"Ticket \"{ticket.Title}\" has been assigned to you by an admin.",
+            NotificationType.TicketAssigned);
+
+        return await GetByIdAsync(ticketId, agentId, Roles.Admin);
+    }
+
     private static TicketResponse MapToResponse(Ticket ticket) => new()
     {
         Id = ticket.Id,

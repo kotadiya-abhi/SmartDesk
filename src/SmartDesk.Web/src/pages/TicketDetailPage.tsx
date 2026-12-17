@@ -5,6 +5,8 @@ import type { Ticket } from '../types';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
+interface Agent { id: string; fullName: string; }
+
 const statusOptions = ['Open', 'InProgress', 'Resolved', 'Closed'];
 
 const statusColor: Record<string, string> = {
@@ -23,6 +25,8 @@ export default function TicketDetailPage() {
   const [isInternal, setIsInternal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newStatus, setNewStatus] = useState('');
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState('');
 
   const load = () =>
     api.get(`/tickets/${id}`).then(r => {
@@ -31,6 +35,13 @@ export default function TicketDetailPage() {
     });
 
   useEffect(() => { load(); }, [id]);
+
+  // Load agents list for admin assign dropdown
+  useEffect(() => {
+    if (user?.role === 'Admin') {
+      api.get('/users/agents').then(r => setAgents(r.data));
+    }
+  }, [user]);
 
   const submitComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +56,17 @@ export default function TicketDetailPage() {
       toast.error(err.response?.data?.message ?? 'Failed to add comment');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const assignAgent = async () => {
+    if (!selectedAgent) return;
+    try {
+      await api.put(`/tickets/${id}/assign`, { agentId: selectedAgent });
+      toast.success('Ticket assigned!');
+      load();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message ?? 'Failed to assign ticket');
     }
   };
 
@@ -85,7 +107,7 @@ export default function TicketDetailPage() {
           {ticket.resolvedAt && <span><b>Resolved:</b> {new Date(ticket.resolvedAt).toLocaleString()}</span>}
         </div>
 
-        {/* Status update — agents and admins only */}
+        {/* Status update — agents and admins */}
         {(user?.role === 'Agent' || user?.role === 'Admin') && (
           <div className="mt-5 flex items-center gap-3 pt-4 border-t border-gray-100">
             <select value={newStatus} onChange={e => setNewStatus(e.target.value)}
@@ -95,6 +117,24 @@ export default function TicketDetailPage() {
             <button onClick={updateStatus}
               className="bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-1.5 rounded-lg transition">
               Update Status
+            </button>
+          </div>
+        )}
+
+        {/* Assign to agent — admin only */}
+        {user?.role === 'Admin' && (
+          <div className="mt-3 flex items-center gap-3 pt-3 border-t border-gray-100">
+            <span className="text-sm text-gray-500 whitespace-nowrap">Assign to:</span>
+            <select value={selectedAgent} onChange={e => setSelectedAgent(e.target.value)}
+              className="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">— Select Agent —</option>
+              {agents.map(a => (
+                <option key={a.id} value={a.id}>{a.fullName}</option>
+              ))}
+            </select>
+            <button onClick={assignAgent} disabled={!selectedAgent}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded-lg transition disabled:opacity-40">
+              Assign
             </button>
           </div>
         )}

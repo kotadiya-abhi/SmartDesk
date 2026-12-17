@@ -62,6 +62,22 @@ public class TicketsController : ControllerBase
         }
     }
 
+    // PUT /api/tickets/{id}/assign  — Admin only
+    [HttpPut("{id}/assign")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Assign(Guid id, [FromBody] AssignTicketRequest request)
+    {
+        try
+        {
+            var result = await _ticketService.AssignAsync(id, request.AgentId);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     // PUT /api/tickets/{id}/status
     [HttpPut("{id}/status")]
     [Authorize(Roles = "Agent,Admin")]

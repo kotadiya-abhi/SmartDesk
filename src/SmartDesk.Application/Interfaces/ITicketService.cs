@@ -8,4 +8,5 @@ public interface ITicketService
     Task<TicketResponse> GetByIdAsync(Guid id, Guid userId, string role);
     Task<TicketResponse> CreateAsync(CreateTicketRequest request, Guid createdById);
     Task<TicketResponse> UpdateStatusAsync(Guid id, UpdateTicketStatusRequest request, Guid userId, string role);
+    Task<TicketResponse> AssignAsync(Guid ticketId, Guid agentId);
 }
