@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import type { DashboardData } from '../types';
 import toast from 'react-hot-toast';
+import AddAgentForm from '../components/AddAgentForm';
 
 interface StatCardProps {
   label: string;
@@ -267,6 +268,8 @@ export default function DashboardPage() {
           <span>{data.ticketsLast30Days[data.ticketsLast30Days.length - 1]?.date}</span>
         </div>
       </div>
+
+      <AddAgentForm onCreated={fetchDashboard} />
 
       {/* Agent performance */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">

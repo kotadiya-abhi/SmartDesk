@@ -88,11 +88,7 @@ public class TicketService : ITicketService
             .FirstOrDefaultAsync(t => t.Id == id)
             ?? throw new Exception("Ticket not found.");
 
-        if (role == Roles.User && ticket.CreatedById != userId)
-            throw new Exception("Access denied.");
-
-        // Agents can only open tickets assigned to them
-        if (role == Roles.Agent && ticket.AssignedToId != userId)
+        if (!ticket.CanBeAccessedBy(userId, role))
             throw new Exception("Access denied.");
 
         var response = MapToResponse(ticket);
@@ -170,12 +166,11 @@ public class TicketService : ITicketService
         var ticket = await _db.Tickets.FindAsync(id)
             ?? throw new Exception("Ticket not found.");
 
-        // Agents can only open tickets assigned to them
-        if (role == Roles.Agent && ticket.AssignedToId != userId)
-            throw new Exception("Access denied.");
-
         if (role == Roles.User)
             throw new Exception("Users cannot update ticket status.");
+
+        if (!ticket.CanBeAccessedBy(userId, role))
+            throw new Exception("Access denied.");
 
         ticket.Status = request.Status;
         ticket.UpdatedAt = DateTime.UtcNow;

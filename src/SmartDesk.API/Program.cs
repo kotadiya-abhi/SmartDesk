@@ -98,6 +98,12 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    var adminEmail = app.Configuration["Admin:Email"];
+    var adminPassword = app.Configuration["Admin:Password"];
+    if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+        await scope.ServiceProvider.GetRequiredService<IAuthService>()
+            .EnsureAdminAsync(adminEmail, adminPassword);
 }
 
 if (app.Environment.IsDevelopment())

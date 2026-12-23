@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using SmartDesk.Application.DTOs;
 using SmartDesk.Application.Interfaces;
+using SmartDesk.Domain.Constants;
 using SmartDesk.Domain.Entities;
 using SmartDesk.Infrastructure.Data;
 
@@ -22,26 +23,53 @@ public class AuthService : IAuthService
         _config = config;
     }
 
+    // Public sign-up only ever creates a normal user
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
+        var user = await AddUserAsync(
+            request.FirstName, request.LastName, request.Email, request.Password, Roles.User);
+
+        return BuildAuthResponse(user);
+    }
+
+    public async Task<Guid> CreateAgentAsync(CreateAgentRequest request)
+    {
+        var agent = await AddUserAsync(
+            request.FirstName, request.LastName, request.Email, request.Password, Roles.Agent);
+
+        return agent.Id;
+    }
+
+    // Creates the first admin on an empty database; does nothing once any admin exists
+    public async Task EnsureAdminAsync(string email, string password)
+    {
+        if (await _db.Users.AnyAsync(u => u.Role == Roles.Admin))
+            return;
+
+        await AddUserAsync("Admin", "SmartDesk", email, password, Roles.Admin);
+    }
+
+    private async Task<User> AddUserAsync(
+        string firstName, string lastName, string email, string password, string role)
+    {
         // Check if email already exists
-        if (await _db.Users.AnyAsync(u => u.Email == request.Email))
+        if (await _db.Users.AnyAsync(u => u.Email == email))
             throw new Exception("Email already registered.");
 
         // Create user with hashed password
         var user = new User
         {
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            Email = request.Email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
-            Role = request.Role
+            FirstName = firstName,
+            LastName = lastName,
+            Email = email,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+            Role = role
         };
 
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
 
-        return BuildAuthResponse(user);
+        return user;
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)

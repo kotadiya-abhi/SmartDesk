@@ -22,8 +22,15 @@ public class AttachmentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(Guid ticketId)
     {
-        var result = await _attachmentService.GetByTicketAsync(ticketId);
-        return Ok(result);
+        try
+        {
+            var result = await _attachmentService.GetByTicketAsync(ticketId, GetUserId(), GetRole());
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     // POST /api/tickets/{ticketId}/attachments
@@ -32,7 +39,6 @@ public class AttachmentsController : ControllerBase
     {
         try
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var uploadRequest = new UploadFileRequest
             {
                 FileName = file.FileName,
@@ -40,7 +46,8 @@ public class AttachmentsController : ControllerBase
                 FileSize = file.Length,
                 Content = file.OpenReadStream()
             };
-            var result = await _attachmentService.UploadAsync(ticketId, uploadRequest, userId);
+            var result = await _attachmentService.UploadAsync(
+                ticketId, uploadRequest, GetUserId(), GetRole());
             return Ok(result);
         }
         catch (Exception ex)
@@ -56,7 +63,7 @@ public class AttachmentsController : ControllerBase
         try
         {
             var (fileBytes, contentType, fileName) =
-                await _attachmentService.DownloadAsync(attachmentId);
+                await _attachmentService.DownloadAsync(ticketId, attachmentId, GetUserId(), GetRole());
             return File(fileBytes, contentType, fileName);
         }
         catch (Exception ex)
@@ -64,4 +71,10 @@ public class AttachmentsController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    private Guid GetUserId() =>
+        Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    private string GetRole() =>
+        User.FindFirstValue(ClaimTypes.Role)!;
 }
