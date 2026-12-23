@@ -35,13 +35,14 @@ export default function RegisterPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  if (user) return <Navigate to="/tickets" replace />;
   const [form, setForm] = useState({
-    firstName: '', lastName: '', email: '', password: '', role: 'User',
+    firstName: '', lastName: '', email: '', password: '',
   });
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
   const [pwdTouched, setPwdTouched] = useState(false);
+
+  if (user) return <Navigate to="/tickets" replace />;
 
   const strength = getPasswordStrength(form.password);
   const pwdTooShort = pwdTouched && form.password.length > 0 && form.password.length < 8;
@@ -65,12 +66,6 @@ export default function RegisterPage() {
     }
   };
 
-  const roleDescriptions: Record<string, string> = {
-    User: 'Submit and track your support tickets',
-    Agent: 'Resolve and manage support tickets',
-    Admin: 'Full access to all tickets and analytics',
-  };
-
   return (
     <div className="min-h-screen flex">
       {/* Left branding panel */}
@@ -88,10 +83,10 @@ export default function RegisterPage() {
 
         <div>
           <h2 className="text-4xl font-bold leading-tight mb-4">
-            Join the<br />support team
+            Get help from<br />our support team
           </h2>
           <p className="text-indigo-200 text-base leading-relaxed">
-            Create your account and start managing support tickets with the power of AI.
+            Create your account to submit and track support tickets.
           </p>
         </div>
 
@@ -196,23 +191,6 @@ export default function RegisterPage() {
               )}
               {pwdTooShort && (
                 <p className="text-xs text-red-500 mt-1">Password must be at least 8 characters</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Account Role</label>
-              <select value={form.role}
-                onChange={e => setForm({ ...form, role: e.target.value })}
-                className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
-              >
-                <option value="User">User</option>
-                <option value="Agent">Agent</option>
-                <option value="Admin">Admin</option>
-              </select>
-              {form.role && (
-                <p className="mt-1.5 text-xs text-gray-500 flex items-center gap-1">
-                  <span>ℹ️</span> {roleDescriptions[form.role]}
-                </p>
               )}
             </div>
 

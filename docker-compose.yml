@@ -32,6 +32,9 @@ services:
       - Jwt__Audience=SmartDeskClient
       - Jwt__ExpiryInMinutes=1440
       - AllowedOrigins=http://localhost:3000
+      # First admin on an empty database; set both in a local .env file
+      - Admin__Email=${ADMIN_EMAIL:-}
+      - Admin__Password=${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy

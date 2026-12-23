@@ -1,4 +1,5 @@
 using SmartDesk.Domain.Common;
+using SmartDesk.Domain.Constants;
 using SmartDesk.Domain.Enums;
 
 namespace SmartDesk.Domain.Entities;
@@ -21,4 +22,12 @@ public class Ticket : BaseEntity
     public User? AssignedTo { get; set; }
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
     public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
+
+    // Admins see everything, agents their assigned tickets, users the tickets they created
+    public bool CanBeAccessedBy(Guid userId, string role) => role switch
+    {
+        Roles.Admin => true,
+        Roles.Agent => AssignedToId == userId,
+        _ => CreatedById == userId
+    };
 }

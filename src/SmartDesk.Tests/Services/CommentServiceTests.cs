@@ -78,6 +78,25 @@ public class CommentServiceTests
     }
 
     [Fact]
+    public async Task AddAsync_AgentRole_CannotCommentOnTicketNotAssignedToThem()
+    {
+        var svc = CreateService(out var db);
+        var user = MakeUser(); var agent = MakeUser(Roles.Agent);
+        var ticket = MakeTicket(user.Id);
+        db.Users.AddRange(user, agent);
+        db.Tickets.Add(ticket);
+        await db.SaveChangesAsync();
+
+        var act = async () => await svc.AddAsync(
+            ticket.Id,
+            new AddCommentRequest { Message = "Not mine" },
+            agent.Id, Roles.Agent);
+
+        await act.Should().ThrowAsync<Exception>()
+            .WithMessage("*Access denied*");
+    }
+
+    [Fact]
     public async Task AddAsync_AgentRole_CanPostInternalComment()
     {
         var svc = CreateService(out var db);

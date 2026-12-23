@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SmartDesk.Application.DTOs;
+using SmartDesk.Application.Interfaces;
 using SmartDesk.Domain.Constants;
 using SmartDesk.Infrastructure.Data;
 
@@ -13,9 +15,27 @@ public class UsersController : ControllerBase
 {
     private readonly AppDbContext _db;
 
-    public UsersController(AppDbContext db)
+    private readonly IAuthService _authService;
+
+    public UsersController(AppDbContext db, IAuthService authService)
     {
         _db = db;
+        _authService = authService;
+    }
+
+    // POST /api/users/agents
+    [HttpPost("agents")]
+    public async Task<IActionResult> CreateAgent(CreateAgentRequest request)
+    {
+        try
+        {
+            var id = await _authService.CreateAgentAsync(request);
+            return Ok(new { id });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     // GET /api/users/agents — returns all active agents for the assign dropdown

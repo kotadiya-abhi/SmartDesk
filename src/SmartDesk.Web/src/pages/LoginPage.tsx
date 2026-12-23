@@ -23,9 +23,10 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
 
-  if (user) return <Navigate to="/tickets" replace />;
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
+
+  if (user) return <Navigate to="/tickets" replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

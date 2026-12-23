@@ -25,3 +25,6 @@ appsettings.Development.json
 # Logs
 logs/
 *.log
+
+# Local secrets for docker compose
+.env

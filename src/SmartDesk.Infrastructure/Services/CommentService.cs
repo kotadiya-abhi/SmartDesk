@@ -28,8 +28,7 @@ public class CommentService : ICommentService
         var ticket = await _db.Tickets.FindAsync(ticketId)
             ?? throw new Exception("Ticket not found.");
 
-        // Users can only comment on their own tickets
-        if (role == Roles.User && ticket.CreatedById != userId)
+        if (!ticket.CanBeAccessedBy(userId, role))
             throw new Exception("Access denied.");
 
         // Only agents and admins can post internal comments

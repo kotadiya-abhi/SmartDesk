@@ -27,11 +27,9 @@ public class AttachmentService : IAttachmentService
     }
 
     public async Task<AttachmentResponse> UploadAsync(
-        Guid ticketId, UploadFileRequest file, Guid uploadedById)
+        Guid ticketId, UploadFileRequest file, Guid userId, string role)
     {
-        // Validate ticket exists
-        var ticket = await _db.Tickets.FindAsync(ticketId)
-            ?? throw new Exception("Ticket not found.");
+        await EnsureAccessAsync(ticketId, userId, role);
 
         // Validate file size
         if (file.FileSize > MaxFileSizeBytes)
@@ -42,7 +40,8 @@ public class AttachmentService : IAttachmentService
             throw new Exception("File type not allowed.");
 
         // Save file to disk with unique name
-        var uniqueFileName = $"{Guid.NewGuid()}_{file.FileName}";
+        var fileName = Path.GetFileName(file.FileName);
+        var uniqueFileName = $"{Guid.NewGuid()}_{fileName}";
         var filePath = Path.Combine(_uploadFolder, uniqueFileName);
 
         using (var stream = new FileStream(filePath, FileMode.Create))
@@ -51,18 +50,18 @@ public class AttachmentService : IAttachmentService
         // Save record to database
         var attachment = new Attachment
         {
-            FileName = file.FileName,
+            FileName = fileName,
             FilePath = filePath,
             FileSize = file.FileSize,
             ContentType = file.ContentType,
             TicketId = ticketId,
-            UploadedById = uploadedById
+            UploadedById = userId
         };
 
         _db.Attachments.Add(attachment);
         await _db.SaveChangesAsync();
 
-        var user = await _db.Users.FindAsync(uploadedById);
+        var user = await _db.Users.FindAsync(userId);
 
         return new AttachmentResponse
         {
@@ -76,9 +75,12 @@ public class AttachmentService : IAttachmentService
     }
 
     public async Task<(byte[] FileBytes, string ContentType, string FileName)> DownloadAsync(
-        Guid attachmentId)
+        Guid ticketId, Guid attachmentId, Guid userId, string role)
     {
-        var attachment = await _db.Attachments.FindAsync(attachmentId)
+        await EnsureAccessAsync(ticketId, userId, role);
+
+        var attachment = await _db.Attachments
+            .FirstOrDefaultAsync(a => a.Id == attachmentId && a.TicketId == ticketId)
             ?? throw new Exception("Attachment not found.");
 
         if (!File.Exists(attachment.FilePath))
@@ -88,8 +90,11 @@ public class AttachmentService : IAttachmentService
         return (fileBytes, attachment.ContentType, attachment.FileName);
     }
 
-    public async Task<List<AttachmentResponse>> GetByTicketAsync(Guid ticketId)
+    public async Task<List<AttachmentResponse>> GetByTicketAsync(
+        Guid ticketId, Guid userId, string role)
     {
+        await EnsureAccessAsync(ticketId, userId, role);
+
         return await _db.Attachments
             .Include(a => a.UploadedBy)
             .Where(a => a.TicketId == ticketId)
@@ -104,5 +109,14 @@ public class AttachmentService : IAttachmentService
                 CreatedAt = a.CreatedAt
             })
             .ToListAsync();
+    }
+
+    private async Task EnsureAccessAsync(Guid ticketId, Guid userId, string role)
+    {
+        var ticket = await _db.Tickets.FindAsync(ticketId)
+            ?? throw new Exception("Ticket not found.");
+
+        if (!ticket.CanBeAccessedBy(userId, role))
+            throw new Exception("Access denied.");
     }
 }
