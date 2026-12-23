@@ -41,7 +41,11 @@ public class EmailService : IEmailService
         message.From.Add(new MailboxAddress(fromName, fromEmail));
         message.To.Add(new MailboxAddress(toName, toEmail));
         message.Subject = subject;
-        message.Body = new TextPart("html") { Text = htmlBody };
+        var appUrl = _config["App:WebUrl"] ?? "http://localhost:5173";
+        message.Body = new TextPart("html")
+        {
+            Text = htmlBody.Replace(EmailTemplates.AppUrlToken, appUrl.TrimEnd('/'))
+        };
 
         try
         {

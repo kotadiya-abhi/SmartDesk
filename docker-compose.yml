@@ -35,6 +35,14 @@ services:
       # First admin on an empty database; set both in a local .env file
       - Admin__Email=${ADMIN_EMAIL:-}
       - Admin__Password=${ADMIN_PASSWORD:-}
+      # Website address used in email links
+      - App__WebUrl=http://localhost:3000
+      # Email stays off until these are set in the local .env file
+      - Email__SmtpHost=${SMTP_HOST:-}
+      - Email__SmtpPort=${SMTP_PORT:-587}
+      - Email__Username=${SMTP_USERNAME:-}
+      - Email__Password=${SMTP_PASSWORD:-}
+      - Email__FromEmail=${SMTP_FROM:-}
     depends_on:
       db:
         condition: service_healthy
