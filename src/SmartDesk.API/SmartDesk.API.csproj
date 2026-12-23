@@ -29,4 +29,9 @@
     </Content>
   </ItemGroup>
 
+  <!-- Development settings stay on the developer's PC -->
+  <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
 </Project>

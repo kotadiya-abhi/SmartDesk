@@ -4,6 +4,8 @@
 
 A support ticket system that uses machine learning to tag each new ticket with a category and a priority. Built with ASP.NET Core 8, React and SQL Server.
 
+**Live demo:** https://smartdesk-abhi.runasp.net (free hosting, so the first load may be slow; use test data only)
+
 ## Screenshots
 
 *Shown with sample data.*
@@ -109,6 +111,32 @@ npm run dev
 
 The web app runs at http://localhost:5173 and the API docs at http://localhost:5089/swagger.
 
+## Deploy
+
+The API can serve the website too, so one folder is all a Windows host needs. These steps are for [MonsterASP's free plan](https://www.monsterasp.net/ASP.NET-Freehosting/), which is meant for testing and learning, not for real customer data.
+
+1. On the host, create a website and a SQL Server database, and copy the database connection string.
+2. Create `src/SmartDesk.API/appsettings.Production.json`. Git ignores it.
+
+   ```json
+   {
+     "ConnectionStrings": { "DefaultConnection": "your connection string" },
+     "Jwt": { "Key": "a long random text, at least 32 characters" },
+     "Admin": { "Email": "you@example.com", "Password": "a strong password" }
+   }
+   ```
+
+3. Build the upload folder (needs the .NET 8 SDK and Node.js):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File .\publish.ps1
+   ```
+
+4. Upload everything inside `publish/` to the website, using FTP or Web Deploy. The folder contains your database password, so do not share it.
+5. Ask the host to turn on HTTPS **before** anyone signs in.
+
+The database tables and the first admin are created when the site first starts.
+
 ## Tests
 
 ```
@@ -159,8 +187,8 @@ For development, keep the values out of Git by using environment variables such 
 
 ## Known limitations
 
-- The database password and JWT signing key in this repository are for local use only. Replace them before deploying.
-- The web app expects the API at `http://localhost:5089`, so it only works on one machine as written.
+- The passwords and keys in `docker-compose.yml` and `launchSettings.json` are for local use only. Never use them on a live site.
+- MonsterASP's free plan cannot send email.
 - Attachments work through the API, but the website has no upload button, and Docker does not keep uploaded files when the API container is recreated.
 - The auto-assign setting resets when the API restarts.
 - There is no password reset or account management yet.

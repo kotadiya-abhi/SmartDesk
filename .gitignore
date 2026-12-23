@@ -28,3 +28,7 @@ logs/
 
 # Local secrets for docker compose
 .env
+# Private live-site settings and build output
+appsettings.Production.json
+publish/
+uploads/

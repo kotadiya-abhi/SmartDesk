@@ -22,7 +22,7 @@ public class AttachmentService : IAttachmentService
     public AttachmentService(AppDbContext db)
     {
         _db = db;
-        _uploadFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+        _uploadFolder = Path.Combine(Directory.GetCurrentDirectory(), "uploads");
         Directory.CreateDirectory(_uploadFolder);
     }
 

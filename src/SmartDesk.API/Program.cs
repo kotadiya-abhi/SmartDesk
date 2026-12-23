@@ -55,7 +55,10 @@ builder.Services.AddCors(options =>
 });
 
 // JWT Authentication — also allow token via query string for SignalR WebSocket
-var jwtKey = builder.Configuration["Jwt:Key"]!;
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+    throw new InvalidOperationException(
+        "Jwt:Key is missing or shorter than 32 characters. Set it in appsettings.Production.json or the Jwt__Key environment variable.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -113,6 +116,17 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// When published, the website is served by the API from wwwroot
+var websiteFiles = new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (context.File.Name == "index.html")
+            context.Context.Response.Headers.CacheControl = "no-cache";
+    }
+};
+app.UseStaticFiles(websiteFiles);
 app.UseCors("FrontendPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
@@ -120,5 +134,9 @@ app.MapControllers();
 
 // Map the SignalR hub endpoint
 app.MapHub<NotificationHub>("/hubs/notifications");
+
+// Unknown API addresses stay 404; every other page is handled by the website
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html", websiteFiles);
 
 app.Run();

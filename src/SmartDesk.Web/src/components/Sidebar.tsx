@@ -55,7 +55,7 @@ export default function Sidebar() {
   useEffect(() => {
     if (!user) return;
     const connection = new signalR.HubConnectionBuilder()
-      .withUrl('http://localhost:5089/hubs/notifications', {
+      .withUrl('/hubs/notifications', {
         accessTokenFactory: () => user.token,
       })
       .withAutomaticReconnect()
