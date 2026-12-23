@@ -4,6 +4,22 @@
 
 A support ticket system that uses machine learning to tag each new ticket with a category and a priority. Built with ASP.NET Core 8, React and SQL Server.
 
+## Screenshots
+
+*Shown with sample data.*
+
+**Sign in**
+
+![Sign in page](docs/screenshots/login.png)
+
+**All tickets (admin view), tagged automatically by category and priority**
+
+![Ticket list](docs/screenshots/tickets.png)
+
+**Admin dashboard**
+
+![Admin dashboard](docs/screenshots/dashboard.png)
+
 ## Features
 
 - **Automatic tagging:** an ML.NET model predicts each ticket's category (Bug, Billing, Feature, Access) and priority (Low, Medium, High)
